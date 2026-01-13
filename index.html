@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FSL Learning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --turquoise:#2ec4c4;
+  --yellow:#ffd60a;
+  --navy:#0a2540;
+}
+
+body{
+  margin:0;
+  font-family:"Times New Roman", serif;
+  background:#f5f7fa;
+}
+
+.screen{ display:none; padding:20px; }
+.screen.active{ display:block; }
+
+header{
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:15px;
+  font-size:22px;
+}
+
+.container{
+  display:flex;
+  gap:20px;
+}
+
+.left{ flex:3; text-align:center; }
+.right{
+  flex:1;
+  background:white;
+  border-radius:15px;
+  padding:15px;
+  box-shadow:0 5px 10px rgba(0,0,0,.1);
+}
+
+video{
+  width:100%;
+  max-width:900px;
+  border:6px solid var(--turquoise);
+  border-radius:20px;
+  background:black;
+}
+
+img{
+  width:260px;
+  border:5px solid var(--yellow);
+  border-radius:16px;
+  display:block;
+  margin:20px auto;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:none;
+  border-radius:10px;
+  background:var(--turquoise);
+  color:white;
+  font-size:16px;
+}
+
+button:disabled{
+  background:#ccc;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<header>Filipino Sign Language Learning</header>
+
+<!-- WELCOME -->
+<div id="welcome" class="screen active">
+  <h1 style="text-align:center;margin-top:80px;">
+    Let’s learn Filipino Sign Language
+  </h1>
+  <div style="max-width:300px;margin:40px auto;">
+    <button onclick="showScreen('dashboard')">Start Learning</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="screen">
+  <h2>Select Your Level</h2>
+
+  <!-- LEVEL PROMPT -->
+  <div id="levelPrompt">
+    <p>Please confirm your learning level to continue:</p>
+    <button onclick="confirmLevel()">Beginner Level</button>
+  </div>
+
+  <!-- MODULE SELECTION -->
+  <div id="modules" style="display:none;">
+    <h3>Beginner Modules</h3>
+    <button onclick="startModule(1)">Module 1: Alphabets A–E</button>
+    <button onclick="startModule(2)">Module 2: Numbers 1–5</button>
+    <button onclick="startModule(3)">Module 3: Basic Words</button>
+  </div>
+</div>
+
+<!-- MODULE -->
+<div id="module" class="screen">
+  <div class="container">
+    <div class="left">
+      <h3 id="moduleTitle"></h3>
+      <video id="video" controls></video>
+      <p id="videoStatus"></p>
+    </div>
+
+    <div class="right">
+      <h4>Videos</h4>
+      <div id="videoButtons"></div>
+      <button id="assessmentBtn" disabled onclick="goAssessment()">
+        Proceed to Assessment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSESSMENT -->
+<div id="assessment" class="screen">
+  <h2>Assessment</h2>
+  <p>Identify the sign shown</p>
+  <img id="assessmentImage">
+  <input id="answer" placeholder="Type your answer">
+  <button onclick="submitAnswer()">Submit</button>
+  <p id="result"></p>
+</div>
+
+<script>
+let currentModule = 0;
+let videosCompleted = 0;
+
+const answers = {
+  1: "A",
+  2: "5",
+  3: "HELLO"
+};
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* LEVEL CONFIRMATION */
+function confirmLevel(){
+  document.getElementById("levelPrompt").style.display = "none";
+  document.getElementById("modules").style.display = "block";
+}
+
+/* START MODULE */
+function startModule(m){
+  currentModule = m;
+  videosCompleted = 0;
+  showScreen("module");
+
+  document.getElementById("moduleTitle").innerText = `Module ${m}`;
+  document.getElementById("assessmentBtn").disabled = true;
+
+  const container = document.getElementById("videoButtons");
+  container.innerHTML = "";
+  updateStatus();
+
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement("button");
+    btn.textContent = `Play Video ${i}`;
+    btn.onclick = () => playVideo(i, btn);
+    container.appendChild(btn);
+  }
+}
+
+/* PLAY VIDEO */
+function playVideo(index, btn){
+  const video = document.getElementById("video");
+  video.src = `videos/beginner/module${currentModule}_video${index}.mp4`;
+  video.load();
+  video.play();
+
+  video.onended = () => {
+    videosCompleted++;
+    btn.disabled = true;
+    updateStatus();
+
+    if(videosCompleted === 5){
+      document.getElementById("assessmentBtn").disabled = false;
+    }
+  };
+}
+
+function updateStatus(){
+  document.getElementById("videoStatus").innerText =
+    `Videos completed: ${videosCompleted} / 5`;
+}
+
+/* ASSESSMENT */
+function goAssessment(){
+  showScreen("assessment");
+  document.getElementById("assessmentImage").src =
+    `images/beginner/module${currentModule}_test.jpg`;
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
+}
+
+function submitAnswer(){
+  const user = document.getElementById("answer").value.trim().toUpperCase();
+  const correct = answers[currentModule];
+
+  if(user === correct){
+    document.getElementById("result").innerText = "Correct! Module completed.";
+    setTimeout(() => showScreen("dashboard"), 1500);
+  } else {
+    document.getElementById("result").innerText = "Incorrect. Try again.";
+  }
+}
+</script>
+
+</body>
+</html>
